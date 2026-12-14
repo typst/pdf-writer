@@ -111,7 +111,7 @@ impl Sealed for Str<'_> {
             buf.push(b'(');
 
             let mut balanced = None;
-            let mut start = 0;
+            let mut written = 0;
             for (i, &byte) in self.0.iter().enumerate() {
                 let escape = match byte {
                     b'(' | b')' => !*balanced
@@ -123,8 +123,7 @@ impl Sealed for Str<'_> {
                 if !escape {
                     continue;
                 }
-                buf.extend(&self.0[start..i]);
-                start = i + 1;
+                buf.extend(&self.0[written..i]);
                 match byte {
                     b'(' | b')' => buf.extend(&[b'\\', byte]),
                     b'\\' => buf.extend(br"\\"),
@@ -133,15 +132,14 @@ impl Sealed for Str<'_> {
                     b'\t' => buf.extend(br"\t"),
                     b'\x08' => buf.extend(br"\b"),
                     b'\x0c' => buf.extend(br"\f"),
-                    _ => buf.extend(&[
-                        b'\\',
-                        b'0' + (byte >> 6),
-                        b'0' + ((byte >> 3) & 7),
-                        b'0' + (byte & 7),
-                    ]),
+                    _ => {
+                        buf.push(b'\\');
+                        buf.push_octal(byte);
+                    }
                 }
+                written = i + 1;
             }
-            buf.extend(&self.0[start..]);
+            buf.extend(&self.0[written..]);
             buf.push(b')');
         } else {
             buf.reserve(2 + 2 * self.0.len());
