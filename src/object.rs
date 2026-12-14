@@ -106,23 +106,27 @@ impl Sealed for Str<'_> {
         //   also be represented fully in visible ASCII. We also escape
         //   parentheses because they are delimiters.
         // - Hex strings for anything non-ASCII.
-        if self.0.iter().all(|b| b.is_ascii()) {
+        if self.0.is_ascii() {
             buf.reserve(self.0.len());
-            buf.inner.push(b'(');
+            buf.push(b'(');
 
             let mut balanced = None;
-            for &byte in self.0 {
+            let mut written = 0;
+            for (i, &byte) in self.0.iter().enumerate() {
+                let escape = match byte {
+                    b'(' | b')' => !*balanced
+                        .get_or_insert_with(|| byte != b')' && self.is_balanced()),
+                    b'\\' => true,
+                    b' '..=b'~' => false,
+                    _ => true,
+                };
+                if !escape {
+                    continue;
+                }
+                buf.extend(&self.0[written..i]);
                 match byte {
-                    b'(' | b')' => {
-                        if !*balanced
-                            .get_or_insert_with(|| byte != b')' && self.is_balanced())
-                        {
-                            buf.push(b'\\');
-                        }
-                        buf.push(byte);
-                    }
+                    b'(' | b')' => buf.extend(&[b'\\', byte]),
                     b'\\' => buf.extend(br"\\"),
-                    b' '..=b'~' => buf.push(byte),
                     b'\n' => buf.extend(br"\n"),
                     b'\r' => buf.extend(br"\r"),
                     b'\t' => buf.extend(br"\t"),
@@ -133,8 +137,9 @@ impl Sealed for Str<'_> {
                         buf.push_octal(byte);
                     }
                 }
+                written = i + 1;
             }
-
+            buf.extend(&self.0[written..]);
             buf.push(b')');
         } else {
             buf.reserve(2 + 2 * self.0.len());
