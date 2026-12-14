@@ -1,4 +1,4 @@
-//! This example show how to write document info.
+//! This example shows how to write the document information dictionary.
 
 use pdf_writer::{Date, Finish, Pdf, Ref, TextStr};
 
