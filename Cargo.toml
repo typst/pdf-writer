@@ -9,6 +9,7 @@ readme = "README.md"
 license = "MIT OR Apache-2.0"
 categories = ["encoding", "multimedia"]
 keywords = ["pdf", "writer"]
+rust-version = "1.88.0"
 
 [dependencies]
 bitflags = "2"
