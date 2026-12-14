@@ -16,7 +16,7 @@ fn main() -> std::io::Result<()> {
         let mut document_info = pdf.document_info(document_info_id);
         document_info.author(TextStr("The author"));
         document_info.creation_date(Date::new(2026).month(10));
-        document_info.producer(TextStr("Producer"));
+        document_info.producer(TextStr("GlorboCorp PDFThing 1.0.31"));
         // Fill the other fields in `document_info` if needed
     }
 
